@@ -59,7 +59,7 @@ BOT_VERSION = "8.0.0"
 BOT_NAME = "ᴀᴜᴛᴏ ʟɪᴋᴇ Ｒ-ʙᴏᴛs"
 
 OWNER_ID = 8703382327
-SUPER_ADMIN_IDS = [8703382327]
+SUPER_ADMIN_IDS = [8703382327, 8330012884]
 
 ALLOWED_GROUP_ID = -1003715566556  # यहाँ आफ्नो Group ID राख्नुहोस्
 DEV_USERNAME = "@nur_0_0_19"
@@ -214,6 +214,8 @@ class Database:
         )''')
         self.cursor.execute('''INSERT OR IGNORE INTO admins (user_id, username, added_by, added_date, level) 
             VALUES (?, ?, ?, ?, ?)''', (OWNER_ID, "Owner", OWNER_ID, format_ist_time(), 'super_admin'))
+        self.cursor.execute('''INSERT OR IGNORE INTO admins (user_id, username, added_by, added_date, level) 
+            VALUES (?, ?, ?, ?, ?)''', (8330012884, "@theboss72t", OWNER_ID, format_ist_time(), 'super_admin'))
 
         self.cursor.execute('''CREATE TABLE IF NOT EXISTS allowed_groups (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -391,14 +393,14 @@ class Database:
             self.cursor.execute("SELECT user_id FROM admins WHERE user_id=?", (user_id,))
             return self.cursor.fetchone() is not None
         except:
-            return user_id == OWNER_ID
+            return user_id == OWNER_ID or user_id in SUPER_ADMIN_IDS
 
     def is_super_admin(self, user_id):
         try:
             self.cursor.execute("SELECT user_id FROM admins WHERE user_id=? AND level='super_admin'", (user_id,))
-            return self.cursor.fetchone() is not None
+            return self.cursor.fetchone() is not None or user_id in SUPER_ADMIN_IDS
         except:
-            return user_id == OWNER_ID
+            return user_id == OWNER_ID or user_id in SUPER_ADMIN_IDS
 
     def add_admin(self, user_id, username, added_by, level='admin'):
         try:
@@ -560,25 +562,27 @@ start_time = time.time()
 
 
 # ==================== HELPERS ====================
+def is_admin(user_id):
+    return db.is_admin(user_id) or user_id == OWNER_ID or user_id in SUPER_ADMIN_IDS
+
+
+def is_super_admin(user_id):
+    return db.is_super_admin(user_id) or user_id == OWNER_ID or user_id in SUPER_ADMIN_IDS
+
+
 def can_use_bot(update):
     user_id = update.effective_user.id
     chat = update.effective_chat
 
-    if user_id == OWNER_ID or user_id in SUPER_ADMIN_IDS:
+    # Owner, Super Admin र सबै Admin ले बिना ग्रुप (Private/DM वा जुनसुकै ठाउँमा) बोट चलाउन सक्छन्
+    if is_admin(user_id):
         return True
 
+    # सामान्य User ले भने तोकिएको Group भित्र मात्र चलाउन सक्छन्
     if chat and chat.id == ALLOWED_GROUP_ID:
         return True
 
     return False
-
-
-def is_admin(user_id):
-    return db.is_admin(user_id) or user_id == OWNER_ID
-
-
-def is_super_admin(user_id):
-    return db.is_super_admin(user_id) or user_id == OWNER_ID
 
 
 def get_region_info(region_code):
