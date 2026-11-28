@@ -50,7 +50,7 @@ def format_numbers(num):
 
 
 # ==================== CONFIGURATION ====================
-TELEGRAM_BOT_TOKEN = "9010617512:AAEFlf_C78rV3THr7I3oJUjwQexsvJt6swE"
+TELEGRAM_BOT_TOKEN = "9090626016:AAGbGBuU3BVieghf3pqV-KNgK9VVUNorbHA"
 LIKE_API_URL = "https://like_api_url.com/like?uid={uid}&server_name={region}"
 
 LIKE_API_TIMEOUT = 60
@@ -762,15 +762,10 @@ def format_main_menu(user_id, is_admin_user=False):
             )
         ])
 
+    dev_url = f"https://t.me/{DEV_USERNAME.lstrip('@')}"
     keyboard.append([
-        InlineKeyboardButton(
-            f"{E['owner']} OWNER",
-            url=f"tg://user?id={OWNER_ID}"
-        ),
-        InlineKeyboardButton(
-            f"{E['dev']} DEV",
-            url=f"tg://user?id={SUPER_ADMIN_IDS[0] if SUPER_ADMIN_IDS else OWNER_ID}"
-        )
+        InlineKeyboardButton(f"{E['owner']} OWNER", url=dev_url),
+        InlineKeyboardButton(f"{E['dev']} DEV", url=dev_url)
     ])
 
     keyboard.append([
@@ -1841,6 +1836,11 @@ async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.edit_message_text(f"{E['info']} *Unknown command!*", parse_mode='Markdown')
 
 
+# ==================== ERROR HANDLER ====================
+async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
+    print(f"⚠️ Bot Error: {context.error}")
+
+
 # ==================== AUTO SCHEDULER ====================
 async def auto_like_scheduler(app):
     last_run_date = None
@@ -1939,6 +1939,7 @@ async def main():
     print("=" * 50)
 
     app = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
+    app.add_error_handler(error_handler)
 
     # Basic commands
     app.add_handler(CommandHandler("start", start))
