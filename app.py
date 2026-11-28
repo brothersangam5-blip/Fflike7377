@@ -50,7 +50,7 @@ def format_numbers(num):
 
 
 # ==================== CONFIGURATION ====================
-TELEGRAM_BOT_TOKEN = "9131878031:AAEnTnoxiJRSFEZ-O6BELx0OYWJXOYFFjLo"
+TELEGRAM_BOT_TOKEN = "9010617512:AAEFlf_C78rV3THr7I3oJUjwQexsvJt6swE"
 LIKE_API_URL = "https://like_api_url.com/like?uid={uid}&server_name={region}"
 
 LIKE_API_TIMEOUT = 60
